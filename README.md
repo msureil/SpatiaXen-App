@@ -100,7 +100,7 @@ If SpatiaXen contributes to your work, please cite:
 
 ## Authors
 - **Anirban Chakraborty** — Developer (PhD Student, ECE, MSU)
-- **Dr. Erin Purcell** and **Dr. Mark Reimers** — Project Coordinators
+- **Dr. Erin Purcell** and **Dr. Mark Reimers** — Project Supervisors
 
 Michigan State University · [reil.iq.msu.edu](https://reil.iq.msu.edu) ·
 contact: **chakra96@msu.edu**
