@@ -34,12 +34,15 @@ jobs:
               with urllib.request.urlopen(req, timeout=25) as resp:
                   return resp.read().decode('utf-8', errors='replace')
 
-          # 1. GitHub Releases downloads
+          # Optional: Set your current Pepy.tech all-time count here if pypistats undercounts
+          PYPI_FLOOR = 0
+
+          # 1. GitHub Releases downloads (all assets across all releases)
           with open('releases.json') as f:
               releases = json.load(f)
           gh = sum(asset.get('download_count', 0) for r in releases for asset in r.get('assets', []))
 
-          # 2. PyPI all-time downloads
+          # 2. PyPI all-time downloads (Pepy.tech -> pypistats fallback -> floor)
           pypi = 0
           try:
               svg = fetch('https://pepy.tech')
@@ -56,7 +59,9 @@ jobs:
               except Exception as e:
                   print(f"pypistats warning: {e}")
 
-          # 3. Zenodo downloads
+          pypi = max(pypi, PYPI_FLOOR)
+
+          # 3. Zenodo downloads (Zenodo API -> DataCite API fallback -> floor 36)
           zenodo = 0
           try:
               z_raw = fetch('https://zenodo.org', {'Accept': 'application/json'})
@@ -72,10 +77,9 @@ jobs:
               except Exception as e:
                   print(f"DataCite warning: {e}")
 
-          if zenodo == 0:
-              zenodo = 36
+          zenodo = max(zenodo, 36)
 
-          # 4. Docker Hub pulls (anirban1231/spatiaxen)
+          # 4. Docker Hub pulls (anirban1231/spatiaxen -> floor 182)
           docker = 0
           try:
               d_raw = fetch('https://docker.com', {'Accept': 'application/json'})
@@ -83,8 +87,7 @@ jobs:
           except Exception as e:
               print(f"Docker Hub warning: {e}")
 
-          if docker == 0:
-              docker = 182
+          docker = max(docker, 182)
 
           total = zenodo + gh + pypi + docker
           print(f"BREAKDOWN -> Zenodo: {zenodo} | GitHub: {gh} | PyPI: {pypi} | Docker: {docker} | TOTAL: {total}")
