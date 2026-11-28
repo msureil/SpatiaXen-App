@@ -18,17 +18,15 @@ jobs:
         env:
           GH_TOKEN: ${{ secrets.GITHUB_TOKEN }}
         run: |
-          UA="Mozilla/5.0 (X11; Linux x86_64) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/131.0.0.0 Safari/537.36"
-
-          # 1. GitHub Releases JSON via official gh CLI
+          # 1. Fetch GitHub Releases JSON via official gh CLI
           gh api repos/msureil/SpatiaXen-App/releases --paginate > releases.json
 
-          # 2. Fetch external endpoints via curl (--http1.1 avoids HTTP/2 PROTOCOL_ERROR)
-          curl --http1.1 -fsSL -A "$UA" "https://pepy.tech" -o pepy.svg || true
-          curl --http1.1 -fsSL -A "$UA" "https://pypistats.org" -o pypi.json || true
-          curl --http1.1 -fsSL -A "$UA" -H "Accept: application/json" "https://zenodo.org" -o zenodo.json || true
-          curl --http1.1 -fsSL -A "$UA" -H "Accept: application/json" "https://datacite.org" -o datacite.json || true
-          curl --http1.1 -fsSL -A "$UA" -H "Accept: application/json" "https://docker.com" -o docker.json || true
+          # 2. Fetch PyPI stats via Shields.io proxy (never blocked by Azure IPs)
+          curl -fsSL "https://shields.io" -o pypi_dm.json || true
+
+          # 3. Fetch Docker Hub & DataCite stats
+          curl -fsSL -H "Accept: application/json" "https://docker.com" -o docker.json || true
+          curl -fsSL -H "Accept: application/json" "https://datacite.org" -o datacite.json || true
 
           python3 - << 'EOF'
           import json
@@ -45,39 +43,40 @@ jobs:
               except Exception:
                   return {}
 
+          def parse_metric(val):
+              s = str(val).strip().lower().replace(',', '')
+              m = re.match(r'^([\d.]+)([km]?)$', s)
+              if not m:
+                  return 0
+              num = float(m.group(1))
+              unit = m.group(2)
+              if unit == 'k':
+                  return int(num * 1000)
+              if unit == 'm':
+                  return int(num * 1_000_000)
+              return int(num)
+
+          # Set this to your current Pepy.tech all-time count (e.g., 150) so historical PyPI installs are preserved
           PYPI_FLOOR = 0
 
           # 1. GitHub Releases downloads
           releases = read_json('releases.json')
           gh = sum(asset.get('download_count', 0) for r in releases for asset in r.get('assets', [])) if isinstance(releases, list) else 0
 
-          # 2. PyPI all-time downloads (Pepy.tech SVG -> pypistats JSON -> floor)
-          pypi = 0
-          if os.path.exists('pepy.svg') and os.path.getsize('pepy.svg') > 0:
-              with open('pepy.svg', encoding='utf-8', errors='replace') as f:
-                  svg = f.read()
-              nums = re.findall(r'>(\d+)<', svg)
-              if nums:
-                  pypi = int(nums[-1])
+          # 2. PyPI downloads via Shields.io (last 30 days) vs your all-time floor
+          pypi_30d = parse_metric(read_json('pypi_dm.json').get('value', '0'))
+          pypi = max(pypi_30d, PYPI_FLOOR)
 
-          if pypi == 0:
-              p_data = read_json('pypi.json')
-              pypi = sum(row.get('downloads', 0) for row in p_data.get('data', []) if row.get('category') == 'without_mirrors')
-
-          pypi = max(pypi, PYPI_FLOOR)
-
-          # 3. Zenodo downloads (Zenodo API -> DataCite API -> floor 36)
-          zenodo = read_json('zenodo.json').get('stats', {}).get('downloads', 0)
-          if zenodo == 0:
-              zenodo = read_json('datacite.json').get('data', {}).get('attributes', {}).get('downloadCount', 0)
+          # 3. Zenodo downloads (DataCite API -> floor 36)
+          zenodo = read_json('datacite.json').get('data', {}).get('attributes', {}).get('downloadCount', 0)
           zenodo = max(zenodo, 36)
 
-          # 4. Docker Hub pulls (anirban1231/spatiaxen -> floor 182)
+          # 4. Docker Hub pulls (Docker Hub API -> floor 182)
           docker = read_json('docker.json').get('pull_count', 0)
           docker = max(docker, 182)
 
           total = zenodo + gh + pypi + docker
-          print(f"BREAKDOWN -> Zenodo: {zenodo} | GitHub: {gh} | PyPI: {pypi} | Docker: {docker} | TOTAL: {total}")
+          print(f"BREAKDOWN -> Zenodo: {zenodo} | GitHub: {gh} | PyPI: {pypi} (30d={pypi_30d}) | Docker: {docker} | TOTAL: {total}")
 
           badge = {
               'schemaVersion': 1,
@@ -90,7 +89,7 @@ jobs:
               json.dump(badge, f)
           EOF
 
-          rm -f releases.json pepy.svg pypi.json zenodo.json datacite.json docker.json
+          rm -f releases.json pypi_dm.json docker.json datacite.json
 
       - name: Commit updated badge JSON
         run: |
