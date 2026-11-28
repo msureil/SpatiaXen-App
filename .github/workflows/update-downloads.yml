@@ -12,81 +12,69 @@ jobs:
   update-badge:
     runs-on: ubuntu-latest
     steps:
-      - uses: actions/checkout@v4
+      - uses: actions/checkout@v5
 
       - name: Fetch and sum download counts
         env:
           GH_TOKEN: ${{ secrets.GITHUB_TOKEN }}
         run: |
-          # 1. Fetch GitHub Releases JSON via official gh CLI
+          UA="Mozilla/5.0 (X11; Linux x86_64) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/131.0.0.0 Safari/537.36"
+
+          # 1. GitHub Releases JSON via official gh CLI
           gh api repos/msureil/SpatiaXen-App/releases --paginate > releases.json
+
+          # 2. Fetch external endpoints via curl (avoids Python urllib TLS/UA blocks)
+          curl -fsSL -A "$UA" "https://pepy.tech" -o pepy.svg || true
+          curl -fsSL -A "$UA" "https://pypistats.org" -o pypi.json || true
+          curl -fsSL -A "$UA" -H "Accept: application/json" "https://zenodo.org" -o zenodo.json || true
+          curl -fsSL -A "$UA" -H "Accept: application/json" "https://datacite.org" -o datacite.json || true
+          curl -fsSL -A "$UA" -H "Accept: application/json" "https://docker.com" -o docker.json || true
 
           python3 - << 'EOF'
           import json
+          import os
           import re
-          import urllib.request
 
-          def fetch(url, headers=None):
-              req_headers = {'User-Agent': 'SpatiaXen-Badge-Updater/1.0'}
-              if headers:
-                  req_headers.update(headers)
-              req = urllib.request.Request(url, headers=req_headers)
-              with urllib.request.urlopen(req, timeout=25) as resp:
-                  return resp.read().decode('utf-8', errors='replace')
+          def read_json(path):
+              if not os.path.exists(path) or os.path.getsize(path) == 0:
+                  return {}
+              try:
+                  with open(path, encoding='utf-8', errors='replace') as f:
+                      txt = f.read().lstrip()
+                  return json.loads(txt) if txt.startswith(('{', '[')) else {}
+              except Exception:
+                  return {}
 
-          # Optional: Set your current Pepy.tech all-time count here if pypistats undercounts
+          # Optional: Set your current Pepy.tech all-time count as a safety floor if needed
           PYPI_FLOOR = 0
 
-          # 1. GitHub Releases downloads (all assets across all releases)
-          with open('releases.json') as f:
-              releases = json.load(f)
-          gh = sum(asset.get('download_count', 0) for r in releases for asset in r.get('assets', []))
+          # 1. GitHub Releases downloads
+          releases = read_json('releases.json')
+          gh = sum(asset.get('download_count', 0) for r in releases for asset in r.get('assets', [])) if isinstance(releases, list) else 0
 
-          # 2. PyPI all-time downloads (Pepy.tech -> pypistats fallback -> floor)
+          # 2. PyPI all-time downloads (Pepy.tech SVG -> pypistats JSON -> floor)
           pypi = 0
-          try:
-              svg = fetch('https://pepy.tech')
+          if os.path.exists('pepy.svg') and os.path.getsize('pepy.svg') > 0:
+              with open('pepy.svg', encoding='utf-8', errors='replace') as f:
+                  svg = f.read()
               nums = re.findall(r'>(\d+)<', svg)
               if nums:
                   pypi = int(nums[-1])
-          except Exception as e:
-              print(f"Pepy.tech warning: {e}")
 
           if pypi == 0:
-              try:
-                  p_data = json.loads(fetch('https://pypistats.org'))
-                  pypi = sum(row.get('downloads', 0) for row in p_data.get('data', []) if row.get('category') == 'without_mirrors')
-              except Exception as e:
-                  print(f"pypistats warning: {e}")
+              p_data = read_json('pypi.json')
+              pypi = sum(row.get('downloads', 0) for row in p_data.get('data', []) if row.get('category') == 'without_mirrors')
 
           pypi = max(pypi, PYPI_FLOOR)
 
-          # 3. Zenodo downloads (Zenodo API -> DataCite API fallback -> floor 36)
-          zenodo = 0
-          try:
-              z_raw = fetch('https://zenodo.org', {'Accept': 'application/json'})
-              if z_raw.lstrip().startswith('{'):
-                  zenodo = json.loads(z_raw).get('stats', {}).get('downloads', 0)
-          except Exception as e:
-              print(f"Zenodo API warning: {e}")
-
+          # 3. Zenodo downloads (Zenodo API -> DataCite API -> floor 36)
+          zenodo = read_json('zenodo.json').get('stats', {}).get('downloads', 0)
           if zenodo == 0:
-              try:
-                  dc_raw = fetch('https://datacite.org', {'Accept': 'application/json'})
-                  zenodo = json.loads(dc_raw).get('data', {}).get('attributes', {}).get('downloadCount', 0)
-              except Exception as e:
-                  print(f"DataCite warning: {e}")
-
+              zenodo = read_json('datacite.json').get('data', {}).get('attributes', {}).get('downloadCount', 0)
           zenodo = max(zenodo, 36)
 
           # 4. Docker Hub pulls (anirban1231/spatiaxen -> floor 182)
-          docker = 0
-          try:
-              d_raw = fetch('https://docker.com', {'Accept': 'application/json'})
-              docker = json.loads(d_raw).get('pull_count', 0)
-          except Exception as e:
-              print(f"Docker Hub warning: {e}")
-
+          docker = read_json('docker.json').get('pull_count', 0)
           docker = max(docker, 182)
 
           total = zenodo + gh + pypi + docker
@@ -102,7 +90,8 @@ jobs:
           with open('downloads-badge.json', 'w') as f:
               json.dump(badge, f)
           EOF
-          rm -f releases.json
+
+          rm -f releases.json pepy.svg pypi.json zenodo.json datacite.json docker.json
 
       - name: Commit updated badge JSON
         run: |
