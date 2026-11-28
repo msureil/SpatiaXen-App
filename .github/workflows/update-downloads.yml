@@ -3,7 +3,7 @@ name: Update Total Downloads Badge
 on:
   schedule:
     - cron: '0 0 * * *' # Runs daily at midnight UTC
-  workflow_dispatch:      
+  workflow_dispatch:      # Allows manual run from the Actions tab
 
 permissions:
   contents: write
@@ -15,30 +15,51 @@ jobs:
       - uses: actions/checkout@v4
 
       - name: Fetch and sum download counts
+        env:
+          GITHUB_TOKEN: ${{ secrets.GITHUB_TOKEN }}
         run: |
-          python3 -c "
-          import json, urllib.request
+          python3 - << 'EOF'
+          import json
+          import os
+          import urllib.request
 
-          def get_json(url):
-              req = urllib.request.Request(url, headers={'User-Agent': 'Mozilla/5.0'})
-              return json.loads(urllib.request.urlopen(req).read().decode())
+          def get_json(url, extra_headers=None):
+              headers = {
+                  'User-Agent': 'SpatiaXen-Badge-Updater/1.0 (https://github.com)',
+                  'Accept': 'application/json'
+              }
+              if extra_headers:
+                  headers.update(extra_headers)
+              req = urllib.request.Request(url, headers=headers)
+              with urllib.request.urlopen(req, timeout=20) as resp:
+                  return json.loads(resp.read().decode())
 
           # 1. Zenodo downloads
-          zenodo = get_json('https://zenodo.org')['stats'].get('downloads', 0)
+          zenodo_data = get_json('https://zenodo.org')
+          zenodo = zenodo_data.get('stats', {}).get('downloads', 0)
 
-          # 2. GitHub Releases downloads
-          releases = get_json('https://github.com')
-          gh = sum(asset['download_count'] for r in releases for asset in r.get('assets', []))
+          # 2. GitHub Releases downloads (authenticated to avoid rate limits)
+          gh_headers = {'Authorization': f"Bearer {os.environ['GITHUB_TOKEN']}"}
+          releases = get_json('https://github.com', gh_headers)
+          gh = sum(asset.get('download_count', 0) for r in releases for asset in r.get('assets', []))
 
           # 3. PyPI downloads
           pypi_data = get_json('https://pypistats.org')
-          pypi = sum(row['downloads'] for row in pypi_data.get('data', []) if row['category'] == 'without_mirrors')
+          pypi = sum(row.get('downloads', 0) for row in pypi_data.get('data', []) if row.get('category') == 'without_mirrors')
 
           total = zenodo + gh + pypi
-          badge = {'schemaVersion': 1, 'label': 'total downloads', 'message': str(total), 'color': 'brightgreen', 'labelColor': 'black'}
+          print(f"Zenodo: {zenodo}, GitHub: {gh}, PyPI: {pypi}, Total: {total}")
+
+          badge = {
+              'schemaVersion': 1,
+              'label': 'total downloads',
+              'message': str(total),
+              'color': 'brightgreen',
+              'labelColor': 'black'
+          }
           with open('downloads-badge.json', 'w') as f:
               json.dump(badge, f)
-          "
+          EOF
 
       - name: Commit updated badge JSON
         run: |
