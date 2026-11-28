@@ -1,0 +1,48 @@
+name: Update Total Downloads Badge
+
+on:
+  schedule:
+    - cron: '0 0 * * *' # Runs daily at midnight UTC
+  workflow_dispatch:      
+
+permissions:
+  contents: write
+
+jobs:
+  update-badge:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+
+      - name: Fetch and sum download counts
+        run: |
+          python3 -c "
+          import json, urllib.request
+
+          def get_json(url):
+              req = urllib.request.Request(url, headers={'User-Agent': 'Mozilla/5.0'})
+              return json.loads(urllib.request.urlopen(req).read().decode())
+
+          # 1. Zenodo downloads
+          zenodo = get_json('https://zenodo.org')['stats'].get('downloads', 0)
+
+          # 2. GitHub Releases downloads
+          releases = get_json('https://github.com')
+          gh = sum(asset['download_count'] for r in releases for asset in r.get('assets', []))
+
+          # 3. PyPI downloads
+          pypi_data = get_json('https://pypistats.org')
+          pypi = sum(row['downloads'] for row in pypi_data.get('data', []) if row['category'] == 'without_mirrors')
+
+          total = zenodo + gh + pypi
+          badge = {'schemaVersion': 1, 'label': 'total downloads', 'message': str(total), 'color': 'brightgreen', 'labelColor': 'black'}
+          with open('downloads-badge.json', 'w') as f:
+              json.dump(badge, f)
+          "
+
+      - name: Commit updated badge JSON
+        run: |
+          git config user.name "github-actions[bot]"
+          git config user.email "github-actions[bot]@://github.com"
+          git add downloads-badge.json
+          git diff --quiet && git diff --staged --quiet || (git commit -m "Update total downloads badge" && git push)
