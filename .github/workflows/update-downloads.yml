@@ -23,12 +23,12 @@ jobs:
           # 1. GitHub Releases JSON via official gh CLI
           gh api repos/msureil/SpatiaXen-App/releases --paginate > releases.json
 
-          # 2. Fetch external endpoints via curl (keep full URL paths!)
-          curl -fsSL -A "$UA" "https://pepy.tech" -o pepy.svg || true
-          curl -fsSL -A "$UA" "https://pypistats.org" -o pypi.json || true
-          curl -fsSL -A "$UA" -H "Accept: application/json" "https://zenodo.org" -o zenodo.json || true
-          curl -fsSL -A "$UA" -H "Accept: application/json" "https://datacite.org" -o datacite.json || true
-          curl -fsSL -A "$UA" -H "Accept: application/json" "https://docker.com" -o docker.json || true
+          # 2. Fetch external endpoints via curl (--http1.1 avoids HTTP/2 PROTOCOL_ERROR)
+          curl --http1.1 -fsSL -A "$UA" "https://pepy.tech" -o pepy.svg || true
+          curl --http1.1 -fsSL -A "$UA" "https://pypistats.org" -o pypi.json || true
+          curl --http1.1 -fsSL -A "$UA" -H "Accept: application/json" "https://zenodo.org" -o zenodo.json || true
+          curl --http1.1 -fsSL -A "$UA" -H "Accept: application/json" "https://datacite.org" -o datacite.json || true
+          curl --http1.1 -fsSL -A "$UA" -H "Accept: application/json" "https://docker.com" -o docker.json || true
 
           python3 - << 'EOF'
           import json
@@ -95,6 +95,6 @@ jobs:
       - name: Commit updated badge JSON
         run: |
           git config user.name "github-actions[bot]"
-          git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+          git config user.email "41898282+github-actions[bot]@://github.com"
           git add downloads-badge.json
           git diff --quiet && git diff --staged --quiet || (git commit -m "Update total downloads badge" && git push)
