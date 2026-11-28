@@ -1,6 +1,38 @@
 # SpatiaXen
 
-[![Total Downloads](https://img.shields.io/endpoint?url=https://raw.githubusercontent.com/msureil/SpatiaXen-App/main/downloads-badge.json)](https://github.com/msureil/SpatiaXen-App/releases) [![DOI](https://zenodo.org/badge/DOI/10.5281/zenodo.21213627.svg)](https://doi.org/10.5281/zenodo.21213627)
+<p>
+  <a href="https://github.com/msureil/SpatiaXen-App/releases">
+    <img src="https://shields.io" alt="Total Downloads">
+  </a>&nbsp;
+  <a href="https://biorxiv.org">
+    <img src="https://shields.io" alt="bioRxiv">
+  </a>&nbsp;
+  <a href="https://doi.org/10.5281/zenodo.21213627">
+    <img src="https://shields.io" alt="Zenodo DOI">
+  </a>
+</p>
+
+<p>
+  <a href="https://pepy.tech">
+    <img src="https://shields.io" alt="Python">
+  </a>&nbsp;
+  <a href="https://docker.com">
+    <img src="https://shields.io" alt="Docker">
+  </a>&nbsp;
+  <a href="https://github.com/msureil/SpatiaXen-App/releases">
+    <img src="https://shields.io" alt="macOS">
+  </a>&nbsp;
+  <a href="https://github.com/msureil/SpatiaXen-App/releases">
+    <img src="https://shields.io" alt="Windows">
+  </a>&nbsp;
+  <a href="https://github.com/msureil/SpatiaXen-App/releases">
+    <img src="https://shields.io" alt="Linux">
+  </a>&nbsp;
+  <a href="https://github.com">
+    <img src="https://shields.io" alt="MIT License">
+  </a>
+</p>
+
 
 
 **An open-source interactive platform for cell-type-resolved spatial transcriptomics
