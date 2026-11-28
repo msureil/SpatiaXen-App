@@ -3,6 +3,8 @@
 **An open-source interactive platform for cell-type-resolved spatial transcriptomics
 analysis of 10x Genomics Xenium data.**
 
+[![PyPI Downloads](https://static.pepy.tech/personalized-badge/spatiaxen?period=total&units=INTERNATIONAL_SYSTEM&left_color=BLACK&right_color=GREEN&left_text=downloads)](https://pepy.tech/projects/spatiaxen)
+
 SpatiaXen works directly from raw transcript coordinates: it builds a kernel-density
 gene-expression maps, infers cell types from marker genes, and quantifies
 cell-type-specific expression, distance gradients, gene expression and density, and
