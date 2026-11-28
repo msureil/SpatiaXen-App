@@ -1,9 +1,9 @@
 # SpatiaXen
+[![PyPI Downloads](https://pepy.tech)](https://pepy.tech/projects/spatiaxen) [![Zenodo Downloads](https://shields.io)](https://zenodo.org/records/21213627) [![GitHub Downloads](https://shields.io)](https://github.com) [![DOI](https://zenodo.org)](https://doi.org)
 
 **An open-source interactive platform for cell-type-resolved spatial transcriptomics
 analysis of 10x Genomics Xenium data.**
 
-[![PyPI Downloads](https://static.pepy.tech/personalized-badge/spatiaxen?period=total&units=INTERNATIONAL_SYSTEM&left_color=BLACK&right_color=GREEN&left_text=downloads)](https://pepy.tech/projects/spatiaxen)
 
 SpatiaXen works directly from raw transcript coordinates: it builds a kernel-density
 gene-expression maps, infers cell types from marker genes, and quantifies
