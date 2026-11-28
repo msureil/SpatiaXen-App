@@ -1,5 +1,7 @@
 # SpatiaXen
-[![PyPI Downloads](https://pepy.tech)](https://pepy.tech/projects/spatiaxen) [![Zenodo Downloads](https://shields.io)](https://zenodo.org/records/21213627) [![GitHub Downloads](https://shields.io)](https://github.com) [![DOI](https://zenodo.org)](https://doi.org)
+
+[![Total Downloads](https://shields.io)](https://github.com)
+
 
 **An open-source interactive platform for cell-type-resolved spatial transcriptomics
 analysis of 10x Genomics Xenium data.**
