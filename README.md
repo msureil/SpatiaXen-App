@@ -1,6 +1,6 @@
 # SpatiaXen
 
-[![Total Downloads](https://shields.io)](https://github.com)
+[![Total Downloads](https://img.shields.io/endpoint?url=https://raw.githubusercontent.com/msureil/SpatiaXen-App/main/downloads-badge.json)](https://github.com/msureil/SpatiaXen-App/releases) [![DOI](https://zenodo.org/badge/DOI/10.5281/zenodo.21213627.svg)](https://doi.org/10.5281/zenodo.21213627)
 
 
 **An open-source interactive platform for cell-type-resolved spatial transcriptomics
