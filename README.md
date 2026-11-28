@@ -1,8 +1,9 @@
 # SpatiaXen
 
-[![Total Downloads](https://shields.io)](https://github.com) [![bioRxiv](https://shields.io)](https://biorxiv.org) [![DOI](https://zenodo.org)](https://doi.org)
+[![Total Downloads](https://img.shields.io/endpoint?url=https%3A%2F%2Fraw.githubusercontent.com%2Fmsureil%2FSpatiaXen-App%2Fmain%2Fdownloads-badge.json&logo=github&logoColor=white)](https://github.com/msureil/SpatiaXen-App/releases) [![bioRxiv](https://img.shields.io/badge/bioRxiv-10.64898%2F2026.03.12.711361-b31b1b?labelColor=black&logo=googlescholar&logoColor=white)](https://www.biorxiv.org/content/10.64898/2026.03.12.711361v1) [![DOI](https://zenodo.org/badge/DOI/10.5281/zenodo.21213627.svg)](https://doi.org/10.5281/zenodo.21213627)
 
-[![Python](https://shields.io)](https://pepy.tech) [![Docker](https://shields.io)](https://docker.com) [![macOS](https://shields.io)](https://github.com) [![Windows](https://shields.io)](https://github.com) [![Linux](https://shields.io)](https://github.com) [![License: MIT](https://shields.io)](https://github.com)
+[![Python](https://img.shields.io/badge/Python-3.10+-3776AB?labelColor=black&logo=python&logoColor=white)](https://pepy.tech/projects/spatiaxen) [![Docker](https://img.shields.io/badge/Docker-anirban1231%2Fspatiaxen-2496ED?labelColor=black&logo=docker&logoColor=white)](https://hub.docker.com/r/anirban1231/spatiaxen) [![macOS](https://img.shields.io/badge/macOS-Apple%20Silicon-555555?labelColor=black&logo=apple&logoColor=white)](https://github.com/msureil/SpatiaXen-App/releases) [![Windows](https://img.shields.io/badge/Windows-64--bit-0078D4?labelColor=black&logo=windows&logoColor=white)](https://github.com/msureil/SpatiaXen-App/releases) [![Linux](https://img.shields.io/badge/Linux-Ubuntu-E95420?labelColor=black&logo=ubuntu&logoColor=white)](https://github.com/msureil/SpatiaXen-App/releases) [![License: MIT](https://img.shields.io/badge/License-MIT-green?labelColor=black)](https://github.com/msureil/SpatiaXen-App/blob/main/LICENSE)
+
 
 
 
