@@ -1,37 +1,8 @@
 # SpatiaXen
 
-<p>
-  <a href="https://github.com/msureil/SpatiaXen-App/releases">
-    <img src="https://shields.io" alt="Total Downloads">
-  </a>&nbsp;
-  <a href="https://biorxiv.org">
-    <img src="https://shields.io" alt="bioRxiv">
-  </a>&nbsp;
-  <a href="https://doi.org/10.5281/zenodo.21213627">
-    <img src="https://shields.io" alt="Zenodo DOI">
-  </a>
-</p>
+[![Total Downloads](https://shields.io)](https://github.com) [![bioRxiv](https://shields.io)](https://biorxiv.org) [![DOI](https://zenodo.org)](https://doi.org)
 
-<p>
-  <a href="https://pepy.tech">
-    <img src="https://shields.io" alt="Python">
-  </a>&nbsp;
-  <a href="https://docker.com">
-    <img src="https://shields.io" alt="Docker">
-  </a>&nbsp;
-  <a href="https://github.com/msureil/SpatiaXen-App/releases">
-    <img src="https://shields.io" alt="macOS">
-  </a>&nbsp;
-  <a href="https://github.com/msureil/SpatiaXen-App/releases">
-    <img src="https://shields.io" alt="Windows">
-  </a>&nbsp;
-  <a href="https://github.com/msureil/SpatiaXen-App/releases">
-    <img src="https://shields.io" alt="Linux">
-  </a>&nbsp;
-  <a href="https://github.com">
-    <img src="https://shields.io" alt="MIT License">
-  </a>
-</p>
+[![Python](https://shields.io)](https://pepy.tech) [![Docker](https://shields.io)](https://docker.com) [![macOS](https://shields.io)](https://github.com) [![Windows](https://shields.io)](https://github.com) [![Linux](https://shields.io)](https://github.com) [![License: MIT](https://shields.io)](https://github.com)
 
 
 
