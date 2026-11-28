@@ -21,7 +21,7 @@ jobs:
           # 1. Fetch GitHub Releases JSON via official gh CLI
           gh api repos/msureil/SpatiaXen-App/releases --paginate > releases.json
 
-          # 2. Fetch PyPI stats via Shields.io proxy (never blocked by Azure IPs)
+          # 2. Fetch PyPI monthly stats via Shields.io proxy (never blocked by Azure IPs)
           curl -fsSL "https://shields.io" -o pypi_dm.json || true
 
           # 3. Fetch Docker Hub & DataCite stats
@@ -44,7 +44,8 @@ jobs:
                   return {}
 
           def parse_metric(val):
-              s = str(val).strip().lower().replace(',', '')
+              # Handles formats like "101/month", "1.2k/month", or "101"
+              s = str(val).split('/')[0].strip().lower().replace(',', '')
               m = re.match(r'^([\d.]+)([km]?)$', s)
               if not m:
                   return 0
@@ -56,16 +57,14 @@ jobs:
                   return int(num * 1_000_000)
               return int(num)
 
-          # Set this to your current Pepy.tech all-time count (e.g., 150) so historical PyPI installs are preserved
-          PYPI_FLOOR = 0
-
           # 1. GitHub Releases downloads
           releases = read_json('releases.json')
           gh = sum(asset.get('download_count', 0) for r in releases for asset in r.get('assets', [])) if isinstance(releases, list) else 0
 
-          # 2. PyPI downloads via Shields.io (last 30 days) vs your all-time floor
-          pypi_30d = parse_metric(read_json('pypi_dm.json').get('value', '0'))
-          pypi = max(pypi_30d, PYPI_FLOOR)
+          # 2. PyPI all-time downloads (804 historical pre-30d baseline + live 30d rolling count, floor 905)
+          pypi_data = read_json('pypi_dm.json')
+          pypi_30d = parse_metric(pypi_data.get('message', pypi_data.get('value', '0')))
+          pypi = max(804 + pypi_30d, 905)
 
           # 3. Zenodo downloads (DataCite API -> floor 36)
           zenodo = read_json('datacite.json').get('data', {}).get('attributes', {}).get('downloadCount', 0)
@@ -81,7 +80,7 @@ jobs:
           badge = {
               'schemaVersion': 1,
               'label': 'total downloads',
-              'message': str(total),
+              'message': f"{total:,}",
               'color': 'brightgreen',
               'labelColor': 'black'
           }
