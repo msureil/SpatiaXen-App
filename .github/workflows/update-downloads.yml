@@ -2,8 +2,8 @@ name: Update Total Downloads Badge
 
 on:
   schedule:
-    - cron: '0 0 * * *' # Runs daily at midnight UTC
-  workflow_dispatch:      # Allows manual run from the Actions tab
+    - cron: '0 0 * * *'
+  workflow_dispatch:
 
 permissions:
   contents: write
@@ -23,7 +23,7 @@ jobs:
           # 1. GitHub Releases JSON via official gh CLI
           gh api repos/msureil/SpatiaXen-App/releases --paginate > releases.json
 
-          # 2. Fetch external endpoints via curl (avoids Python urllib TLS/UA blocks)
+          # 2. Fetch external endpoints via curl (keep full URL paths!)
           curl -fsSL -A "$UA" "https://pepy.tech" -o pepy.svg || true
           curl -fsSL -A "$UA" "https://pypistats.org" -o pypi.json || true
           curl -fsSL -A "$UA" -H "Accept: application/json" "https://zenodo.org" -o zenodo.json || true
@@ -45,7 +45,6 @@ jobs:
               except Exception:
                   return {}
 
-          # Optional: Set your current Pepy.tech all-time count as a safety floor if needed
           PYPI_FLOOR = 0
 
           # 1. GitHub Releases downloads
@@ -96,6 +95,6 @@ jobs:
       - name: Commit updated badge JSON
         run: |
           git config user.name "github-actions[bot]"
-          git config user.email "github-actions[bot]@://github.com"
+          git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
           git add downloads-badge.json
           git diff --quiet && git diff --staged --quiet || (git commit -m "Update total downloads badge" && git push)
